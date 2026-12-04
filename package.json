@@ -1,0 +1,85 @@
+{
+  "name": "apodize",
+  "version": "0.0.0-stage",
+  "description": "A React 19 based framework for CSR, SSR, and SSG with Vite, Fastify",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "license": "MIT",
+  "keywords": [
+    "react",
+    "framework",
+    "vite",
+    "csr",
+    "ssr",
+    "ssg",
+    "fastify",
+    "workers",
+    "static-site-generation"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "bin": {
+    "apodize": "dist/cli.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arpanxneuro/arpanghosh.git",
+    "directory": "apodize"
+  },
+  "bugs": {
+    "url": "https://github.com/arpanxneuro/arpanghosh/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js"
+    },
+    "./vite": {
+      "types": "./dist/vite.d.ts",
+      "import": "./dist/vite.js"
+    },
+    "./config": {
+      "types": "./dist/config.d.ts",
+      "import": "./dist/config.js"
+    },
+    "./worker": {
+      "types": "./dist/worker.d.ts",
+      "import": "./dist/worker.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@vitejs/plugin-react-swc": "^4.3.3",
+    "chokidar": "^4.0.3",
+    "fastify": "^5.12.8",
+    "tsx": "^4.23.15",
+    "vite": "^8.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "~6.0.3"
+  }
+}
