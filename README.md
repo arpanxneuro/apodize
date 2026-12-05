@@ -135,6 +135,54 @@ Each route requires a slash-prefixed `path`, a `mode` (`csr`, `ssr`, or
 routes can also define asynchronous `getData` functions. Routes can define
 request `guards`; SSG routes cannot use guards.
 
+## Route guards
+
+Routes are public unless guards are configured. Guards execute sequentially
+before the destination is rendered. Apodize provides one generic guard contract;
+authentication and other app-specific checks are implemented in the project.
+Guards may be functions or objects implementing `RouteGuard`. Return `true`,
+`false`, or `{ redirect: "/path" }`.
+
+```ts
+import type {
+  GuardContext,
+  GuardFunction,
+  RouteDefinition,
+  RouteGuard,
+} from "apodize";
+
+const authGuard: GuardFunction = (context) =>
+  context.headers.cookie?.includes("session=valid")
+    ? true
+    : { redirect: `/login?returnTo=${encodeURIComponent(context.targetPath)}` };
+
+class RoleGuard implements RouteGuard {
+  canActivate(context: GuardContext) {
+    return context.headers.cookie?.includes("role=admin") ?? false;
+  }
+}
+
+const routes: RouteDefinition[] = [
+  {
+    path: "/admin",
+    mode: "csr",
+    component: AdminPage,
+    guards: [authGuard, new RoleGuard()],
+    seo: { title: "Admin", description: "Admin dashboard" },
+  },
+];
+```
+
+`GuardContext` provides the current and target routes, paths, request headers,
+query parameters, and an abort signal. Guards can be synchronous or
+asynchronous. The first denial or local redirect stops the pipeline; thrown
+errors fail closed, and superseded navigation cannot commit. Guards are
+configured on routes only—there are no built-in auth, role, permission, or
+global guard systems. Use CSR for guarded routes so their components are not
+rendered before authorization. Apodize evaluates route guards in its browser,
+Fastify, Vite, and Worker adapters. They are navigation controls, not security
+boundaries; protect sensitive data and actions independently on the backend.
+
 ## Commands and build targets
 
 ```sh

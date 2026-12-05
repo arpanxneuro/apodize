@@ -8,7 +8,7 @@ import { readFile, stat } from "node:fs/promises";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
-  authorizeRoute,
+  evaluateRouteGuards,
   renderDocument,
   resolveRoute,
   type ClientAssets,
@@ -129,7 +129,13 @@ async function registerRoutes(
         pathname,
         headers: request.headers,
       };
-      if (!(await authorizeRoute(route, context))) {
+      const decision = await evaluateRouteGuards(route, context, {
+        targetPath: request.url,
+      });
+      if (decision.redirect) {
+        return reply.redirect(decision.redirect);
+      }
+      if (!decision.allowed) {
         return reply.code(403).type("text/plain").send("Forbidden");
       }
     }

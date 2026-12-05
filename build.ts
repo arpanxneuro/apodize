@@ -77,6 +77,14 @@ async function readAssets(manifestPath: string): Promise<ClientAssets> {
 }
 
 async function buildVite(config: ApodizeConfig): Promise<void> {
+  if (
+    config.routes.some(
+      (route) =>
+        route.mode === "ssg" && route.guards?.length,
+    )
+  ) {
+    throw new Error("SSG routes cannot use route or global guards.");
+  }
   const assets = await buildClient(viteOutput, null);
   for (const route of config.routes) {
     const outputPath =
@@ -125,7 +133,7 @@ async function generateStaticPages(
       continue;
     }
     if (route.mode === "ssg" && route.guards?.length) {
-      throw new Error(`SSG route ${route.path} cannot use request guards`);
+      throw new Error(`SSG route ${route.path} cannot use guards.`);
     }
     const context = { pathname: route.path, headers: {} };
     const data: ServerData =

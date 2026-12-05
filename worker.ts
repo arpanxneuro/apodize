@@ -1,6 +1,6 @@
 import { createElement, type ComponentType } from "react";
 import {
-  authorizeRoute,
+  evaluateRouteGuards,
   renderDocument,
   resolveRoute,
   type AppProps,
@@ -36,7 +36,13 @@ export function createApodizeWorker(
         pathname: url.pathname,
         headers: Object.fromEntries(request.headers),
       };
-      if (!(await authorizeRoute(route, context))) {
+      const decision = await evaluateRouteGuards(route, context, {
+        targetPath: `${url.pathname}${url.search}`,
+      });
+      if (decision.redirect) {
+        return Response.redirect(new URL(decision.redirect, url), 302);
+      }
+      if (!decision.allowed) {
         return new Response("Forbidden", { status: 403 });
       }
       if (route.mode === "csr") {

@@ -1,6 +1,10 @@
 import react from "@vitejs/plugin-react-swc";
 import type { Plugin, PluginOption } from "vite";
-import { authorizeRoute, renderDocument, resolveRoute } from "./index.ts";
+import {
+  evaluateRouteGuards,
+  renderDocument,
+  resolveRoute,
+} from "./index.ts";
 import type { ClientAssets } from "./index.ts";
 import { validateConfig } from "./config.ts";
 
@@ -45,11 +49,19 @@ function apodizeHtml(): Plugin {
               next();
               return;
             }
-            const allowed = await authorizeRoute(route, {
+            const decision = await evaluateRouteGuards(route, {
               pathname,
               headers: request.headers,
+            }, {
+              targetPath: request.url ?? pathname,
             });
-            if (!allowed) {
+            if (decision.redirect) {
+              response.statusCode = 302;
+              response.setHeader("location", decision.redirect);
+              response.end();
+              return;
+            }
+            if (!decision.allowed) {
               response.statusCode = 403;
               response.setHeader("content-type", "text/plain; charset=utf-8");
               response.end("Forbidden");

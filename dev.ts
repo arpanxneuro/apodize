@@ -1,5 +1,5 @@
+/// <reference types="node" />
 import { spawn, type ChildProcess } from "node:child_process";
-import { once } from "node:events";
 import { relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { watch } from "chokidar";
@@ -30,7 +30,7 @@ let serverProcess: ChildProcess | undefined;
 let rebuilding = false;
 let rebuildQueued = false;
 let shutdownRequested = false;
-let debounceTimer: NodeJS.Timeout | undefined;
+let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 
 function runBuild(): Promise<boolean> {
   return new Promise((resolveBuild) => {
@@ -66,7 +66,9 @@ async function stopServer(): Promise<void> {
   if (!child || child.exitCode !== null) {
     return;
   }
-  const exited = once(child, "exit");
+  const exited = new Promise<void>((resolveExit) => {
+    child.once("exit", () => resolveExit());
+  });
   child.kill("SIGTERM");
   await exited;
 }
